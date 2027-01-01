@@ -14,6 +14,7 @@ jobs:
 
       - name: Debug repo tree
         run: |
+          echo "=== ANDROID_HOME: $ANDROID_HOME ==="
           echo "=== TOP LEVEL ==="
           ls -la
           echo "=== gradle/wrapper ==="
@@ -31,14 +32,13 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Accept licenses and install platform 34
+      - name: Accept Android licenses and install platform 34
         run: |
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          ls -la "$ANDROID_HOME/cmdline-tools/latest/bin" || true
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null 2>&1 || true
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
-            "platform-tools" "platforms;android-34" "build-tools;34.0.0" >/dev/null 2>&1 || true
+            "platform-tools" "platforms;android-34" "build-tools;34.0.0"
 
       - name: Ensure gradle wrapper jar
         run: |
