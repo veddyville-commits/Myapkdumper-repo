@@ -1,4 +1,5 @@
 name: Build APK
+
 on:
   push:
     branches: [ main ]
@@ -11,8 +12,21 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Debug repo tree
+        run: |
+          echo "=== TOP LEVEL ==="
+          ls -la
+          echo "=== gradle/wrapper ==="
+          ls -la gradle/wrapper || echo "MISSING gradle/wrapper"
+          echo "=== app ==="
+          ls -la app || echo "MISSING app"
+          echo "=== app/build.gradle ==="
+          cat app/build.gradle || echo "MISSING app/build.gradle"
+          echo "=== CMakeLists ==="
+          find . -name "CMakeLists.txt" -not -path "./.git/*" || true
+
       - name: Set up JDK 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: 'temurin'
           java-version: '17'
@@ -20,19 +34,25 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
 
+      - name: Accept licenses and install platform 34
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null 2>&1 || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
+            "platform-tools" "platforms;android-34" "build-tools;34.0.0" >/dev/null 2>&1 || true
+
       - name: Ensure gradle wrapper jar
         run: |
           if [ ! -f gradle/wrapper/gradle-wrapper.jar ]; then
             echo "wrapper jar missing — installing gradle and regenerating"
-            sudo apt-get update && sudo apt-get install -y gradle
-            gradle wrapper
+            sudo apt-get update -qq && sudo apt-get install -y -qq gradle
+            gradle wrapper --gradle-version 8.4
           fi
 
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
 
       - name: Build with Gradle
-        run: ./gradlew assembleDebug --stacktrace --info
+        run: ./gradlew assembleDebug --stacktrace --no-daemon
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
