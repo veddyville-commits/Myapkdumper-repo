@@ -1,5 +1,0 @@
-cmake_minimum_required(VERSION 3.22.1)
-project(testapp123)
-add_library(testapp123 SHARED Dumperapk.cpp)
-find_library(log-lib log)
-target_link_libraries(testapp123 ${log-lib})
